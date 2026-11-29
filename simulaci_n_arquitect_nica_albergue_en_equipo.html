@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Albergue en Equipo - Plano Operativo Interactivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .agent-node {
+            cursor: pointer;
+            transition: filter 0.15s ease;
+        }
+        .agent-node:hover {
+            filter: brightness(1.12);
+        }
+        @keyframes pulseHalo {
+            0%, 100% { opacity: 0.28; }
+            50% { opacity: 0.55; }
+        }
+        .halo-anim {
+            animation: pulseHalo 2s infinite ease-in-out;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 2px solid #ffffff;
+            margin-top: -5px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100 select-none">
+
+    <!-- BARRA SUPERIOR: TÍTULO + FORMACIONES POR CANTIDAD DE VOLUNTARIOS -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-none">Albergue en Equipo</h1>
+                    <p class="text-xs text-slate-400 mt-1">Distribución Espacial por Brigadas • Turno de 6 Horas</p>
+                </div>
+            </div>
+
+            <!-- Selector de Formación -->
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="selectFormation(3)" id="form-btn-3" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                    3 Voluntarios
+                </button>
+                <button onclick="selectFormation(6)" id="form-btn-6" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow transition">
+                    6 Voluntarios (Base)
+                </button>
+                <button onclick="selectFormation(9)" id="form-btn-9" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                    9 Voluntarios
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO CENTRAL: LEYENDA DE GRUPOS + PLANO ARQUITECTÓNICO -->
+    <main class="flex-grow flex flex-col items-center justify-center px-3 py-3 gap-2.5">
+        
+        <!-- TARJETA DE LEYENDA Y ROLES DE GRUPO -->
+        <div class="w-full max-w-6xl bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-4 text-xs">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-blue-500/30"></span>
+                    <span><strong class="text-blue-300">Grupo A (<span id="count-a">2</span>):</strong> <span class="text-slate-300">Caniles y Patio</span></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-emerald-500/30"></span>
+                    <span><strong class="text-emerald-300">Grupo B (<span id="count-b">2</span>):</strong> <span class="text-slate-300">Baños y Aislamiento</span></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-500 ring-2 ring-amber-500/30"></span>
+                    <span><strong class="text-amber-300">Grupo C (<span id="count-c">2</span>):</strong> <span class="text-slate-300">Cocina y Comederos</span></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3.5 text-[11px] text-slate-300 font-medium">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Accesos</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Comederos</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Encargada</span>
+            </div>
+        </div>
+
+        <!-- CONTENEDOR DEL PLANO VECTORIAL -->
+        <div class="w-full max-w-6xl bg-slate-900 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden relative">
+
+            <!-- Tooltip interactivo al pasar o tocar un voluntario -->
+            <div id="agent-tooltip" class="hidden absolute z-20 bg-slate-950/95 border border-slate-700 rounded-xl p-3 shadow-2xl pointer-events-none max-w-xs">
+                <div class="flex items-center gap-2 mb-1">
+                    <span id="tt-dot" class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                    <span id="tt-name" class="text-xs font-bold text-white">Voluntario</span>
+                    <span id="tt-group" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold">Grupo</span>
+                </div>
+                <p id="tt-action" class="text-xs text-emerald-400 font-semibold">Actividad</p>
+                <p id="tt-zone" class="text-[11px] text-slate-400 mt-0.5">Zona</p>
+            </div>
+
+            <!-- PLANO ARQUITECTÓNICO (SVG 1100 x 600) -->
+            <svg id="floorplan-svg" viewBox="0 0 1100 600" preserveAspectRatio="xMidYMid meet" class="w-full max-h-[65vh] h-auto block bg-[#f8fafc] mx-auto">
+                <defs>
+                    <pattern id="concrete-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+                    </pattern>
+                    <pattern id="grass-pattern" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <rect width="32" height="32" fill="#dcfce7"/>
+                        <circle cx="9" cy="11" r="1.3" fill="#86efac"/>
+                        <circle cx="23" cy="24" r="1.3" fill="#86efac"/>
+                    </pattern>
+                    <pattern id="tile-pattern" width="16" height="16" patternUnits="userSpaceOnUse">
+                        <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#bae6fd" stroke-width="0.8"/>
+                    </pattern>
+                    <filter id="drop-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.28"/>
+                    </filter>
+                </defs>
+
+                <!-- PERÍMETRO DEL ALBERGUE -->
+                <rect x="16" y="16" width="1068" height="568" rx="16" fill="url(#concrete-grid)" stroke="#1e293b" stroke-width="5"/>
+
+                <!-- RUTAS DE PASILLOS (GUÍAS VISUALES LIMPIAS) -->
+                <g stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6,6" fill="none" opacity="0.75">
+                    <path d="M 185 88 L 185 485 L 782 485"/>
+                    <path d="M 185 130 L 735 130 L 735 485"/>
+                    <line x1="420" y1="130" x2="420" y2="485"/>
+                </g>
+
+                <!-- ZONA 1: PATIO CENTRAL -->
+                <g id="arch-patio">
+                    <rect x="765" y="120" width="295" height="310" rx="16" fill="url(#grass-pattern)" stroke="#22c55e" stroke-width="2.5"/>
+                    <!-- Abertura puerta hacia Pasillo Este -->
+                    <rect x="760" y="235" width="10" height="50" fill="#dcfce7"/>
+                    <path d="M 765 235 A 42 42 0 0 1 802 272" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,3"/>
+                    <!-- Sendero y vegetación -->
+                    <path d="M 765 260 Q 850 245 910 265 T 1055 255" fill="none" stroke="#f1f5f9" stroke-width="16" stroke-linecap="round" opacity="0.9"/>
+                    <circle cx="1005" cy="165" r="24" fill="#22c55e" opacity="0.35"/>
+                    <circle cx="815" cy="385" r="20" fill="#22c55e" opacity="0.35"/>
+                    <text x="912" y="205" text-anchor="middle" font-size="14" font-weight="800" fill="#166534" letter-spacing="0.8">PATIO CENTRAL</text>
+                    <text x="912" y="223" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">Recreación y Socialización</text>
+                </g>
+
+                <!-- ZONA 2: ÁREA DE BAJA CONVIVENCIA -->
+                <g id="arch-aislamiento">
+                    <rect x="615" y="155" width="90" height="285" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5" stroke-dasharray="5,4"/>
+                    <rect x="701" y="240" width="8" height="45" fill="#eff6ff"/>
+                    <line x1="615" y1="250" x2="705" y2="250" stroke="#93c5fd" stroke-width="1.5"/>
+                    <line x1="615" y1="345" x2="705" y2="345" stroke="#93c5fd" stroke-width="1.5"/>
+                    <rect x="622" y="165" width="12" height="18" rx="3" fill="#22c55e"/>
+                    <rect x="622" y="260" width="12" height="18" rx="3" fill="#22c55e"/>
+                    <rect x="622" y="355" width="12" height="18" rx="3" fill="#22c55e"/>
+                    <text x="662" y="298" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8" transform="rotate(-90 662 298)" letter-spacing="0.8">BAJA CONVIVENCIA</text>
+                </g>
+
+                <!-- ZONA 3: SERVICIOS HIGIÉNICOS Y DESINFECCIÓN -->
+                <g id="arch-banos">
+                    <rect x="665" y="24" width="235" height="72" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+                    <rect x="665" y="24" width="235" height="72" rx="10" fill="url(#tile-pattern)"/>
+                    <rect x="718" y="92" width="42" height="8" fill="#e0f2fe"/>
+                    <line x1="775" y1="24" x2="775" y2="96" stroke="#0284c7" stroke-width="2"/>
+                    <text x="720" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">SS.HH.</text>
+                    <text x="720" y="69" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0284c7">Baños</text>
+                    <text x="838" y="55" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0369a1">DESINFECCIÓN</text>
+                    <text x="838" y="69" text-anchor="middle" font-size="9.5" font-weight="500" fill="#0284c7">Lavado y EPP</text>
+                </g>
+
+                <!-- ZONA 4: ACOPIO Y COCINA -->
+                <g id="arch-cocina">
+                    <rect x="615" y="505" width="110" height="68" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+                    <rect x="650" y="501" width="40" height="8" fill="#dcfce7"/>
+                    <text x="670" y="538" text-anchor="middle" font-size="11" font-weight="800" fill="#15803d">ACOPIO</text>
+                    <text x="670" y="552" text-anchor="middle" font-size="9.5" font-weight="600" fill="#166534">Insumos</text>
+
+                    <rect x="740" y="505" width="325" height="68" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                    <rect x="760" y="501" width="45" height="8" fill="#fef3c7"/>
+                    <rect x="760" y="548" width="285" height="15" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                    <text x="902" y="527" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">COCINA Y PREPARACIÓN DE COMIDA</text>
+                    <text x="902" y="541" text-anchor="middle" font-size="9.5" font-weight="600" fill="#b45309">Dosificación de raciones y lavado de platos</text>
+                </g>
+
+                <!-- ZONA 5: RECEPCIÓN E INDUCCIÓN -->
+                <g id="arch-recepcion">
+                    <rect x="125" y="64" width="120" height="46" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" stroke-dasharray="4,3"/>
+                    <text x="185" y="85" text-anchor="middle" font-size="10" font-weight="800" fill="#6b21a8">RECEPCIÓN / EPP</text>
+                    <text x="185" y="99" text-anchor="middle" font-size="8.5" font-weight="600" fill="#7e22ce">Inducción y Control</text>
+                </g>
+
+                <!-- CANILES CON COMEDEROS VERDES -->
+                <!-- Ala Oeste (H-01 a H-05) -->
+                <g id="caniles-oeste" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+                    <g transform="translate(28, 125)"><rect width="76" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="10" width="12" height="20" rx="3" fill="#22c55e"/><text x="44" y="40">H-01</text></g>
+                    <g transform="translate(28, 200)"><rect width="76" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="10" width="12" height="20" rx="3" fill="#22c55e"/><text x="44" y="40">H-02</text></g>
+                    <g transform="translate(28, 275)"><rect width="76" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="10" width="12" height="20" rx="3" fill="#22c55e"/><text x="44" y="40">H-03</text></g>
+                    <g transform="translate(28, 350)"><rect width="76" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="10" width="12" height="20" rx="3" fill="#22c55e"/><text x="44" y="40">H-04</text></g>
+                    <g transform="translate(28, 425)"><rect width="76" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="10" width="12" height="20" rx="3" fill="#22c55e"/><text x="44" y="40">H-05</text></g>
+                </g>
+
+                <!-- Ala Centro-Oeste (H-06 a H-10) -->
+                <g id="caniles-centro-izq" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+                    <g transform="translate(265, 165)"><rect width="76" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="14" height="14" rx="3" fill="#22c55e"/><text x="34" y="33">H-06</text></g>
+                    <g transform="translate(265, 224)"><rect width="76" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="14" height="14" rx="3" fill="#22c55e"/><text x="34" y="33">H-07</text></g>
+                    <g transform="translate(265, 283)"><rect width="76" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="14" height="14" rx="3" fill="#22c55e"/><text x="34" y="33">H-08</text></g>
+                    <g transform="translate(265, 342)"><rect width="76" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="14" height="14" rx="3" fill="#22c55e"/><text x="34" y="33">H-09</text></g>
+                    <g transform="translate(265, 401)"><rect width="76" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="14" height="14" rx="3" fill="#22c55e"/><text x="34" y="33">H-10</text></g>
+                </g>
+
+                <!-- Ala Norte (H-11 a H-15) -->
+                <g id="caniles-norte" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">
+                    <g transform="translate(335, 24)"><rect width="54" height="58" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="6" width="18" height="9" rx="2" fill="#22c55e"/><text x="27" y="37">H-11</text></g>
+                    <g transform="translate(395, 24)"><rect width="54" height="58" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="6" width="18" height="9" rx="2" fill="#22c55e"/><text x="27" y="37">H-12</text></g>
+                    <g transform="translate(455, 24)"><rect width="54" height="58" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="6" width="18" height="9" rx="2" fill="#22c55e"/><text x="27" y="37">H-13</text></g>
+                    <g transform="translate(515, 24)"><rect width="54" height="58" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="6" width="18" height="9" rx="2" fill="#22c55e"/><text x="27" y="37">H-14</text></g>
+                    <g transform="translate(575, 24)"><rect width="54" height="58" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="8" y="6" width="18" height="9" rx="2" fill="#22c55e"/><text x="27" y="37">H-15</text></g>
+                </g>
+
+                <!-- Ala Centro-Este (H-16 a H-19) -->
+                <g id="caniles-centro-der" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+                    <g transform="translate(500, 165)"><rect width="94" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="68" y="8" width="18" height="14" rx="3" fill="#22c55e"/><text x="43" y="40">H-16</text></g>
+                    <g transform="translate(500, 238)"><rect width="94" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="68" y="8" width="18" height="14" rx="3" fill="#22c55e"/><text x="43" y="40">H-17</text></g>
+                    <g transform="translate(500, 311)"><rect width="94" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="68" y="8" width="18" height="14" rx="3" fill="#22c55e"/><text x="43" y="40">H-18</text></g>
+                    <g transform="translate(500, 384)"><rect width="94" height="68" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="68" y="8" width="18" height="14" rx="3" fill="#22c55e"/><text x="43" y="40">H-19</text></g>
+                </g>
+
+                <!-- Ala Sur (H-20 a H-23) -->
+                <g id="caniles-sur" font-size="10.5" font-weight="700" fill="#475569" text-anchor="middle">
+                    <g transform="translate(225, 518)"><rect width="84" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="22" height="12" rx="3" fill="#22c55e"/><text x="38" y="36">H-20</text></g>
+                    <g transform="translate(317, 518)"><rect width="84" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="22" height="12" rx="3" fill="#22c55e"/><text x="38" y="36">H-21</text></g>
+                    <g transform="translate(409, 518)"><rect width="84" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="22" height="12" rx="3" fill="#22c55e"/><text x="38" y="36">H-22</text></g>
+                    <g transform="translate(501, 518)"><rect width="84" height="54" rx="6" fill="#fff" stroke="#334155" stroke-width="2"/><rect x="54" y="8" width="22" height="12" rx="3" fill="#22c55e"/><text x="38" y="36">H-23</text></g>
+                </g>
+
+                <!-- ACCESOS EN ROJO -->
+                <g id="arch-accesos">
+                    <rect x="125" y="10" width="120" height="14" rx="3" fill="#ef4444"/>
+                    <rect x="132" y="26" width="106" height="18" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+                    <text x="185" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b91c1c">ACCESO PRINCIPAL</text>
+
+                    <rect x="935" y="10" width="95" height="14" rx="3" fill="#ef4444"/>
+                    <rect x="942" y="26" width="81" height="18" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="1.5"/>
+                    <text x="982" y="38" text-anchor="middle" font-size="9" font-weight="800" fill="#b91c1c">ACCESO SERVICIO</text>
+                </g>
+
+                <!-- CAPA DE PERSONAS / BRIGADAS -->
+                <g id="agents-layer"></g>
+            </svg>
+        </div>
+    </main>
+
+    <!-- BARRA INFERIOR DE CONTROL DE HORAS Y MOVIMIENTO -->
+    <footer class="bg-slate-900 border-t border-slate-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-3">
+            
+            <!-- Botones de Movimiento / Pausa / Saltos de Hora -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="play-pause-btn" onclick="togglePlay()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
+                    <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                    <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                    <span id="play-label">En Movimiento</span>
+                </button>
+
+                <button onclick="stepHour(-60)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">-1h</button>
+                <button onclick="stepHour(60)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">+1h</button>
+                <button onclick="resetShift()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-rose-300 transition">08:00 AM</button>
+
+                <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <span id="clock-display" class="text-sm font-extrabold text-emerald-400 tabular-nums">08:00 AM</span>
+                </div>
+            </div>
+
+            <!-- Botones por Bloque Horario -->
+            <div class="flex items-center gap-1 overflow-x-auto max-w-full bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button onclick="jumpToBlock(0)" id="blk-btn-0" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 whitespace-nowrap transition">08:00 Recepción</button>
+                <button onclick="jumpToBlock(60)" id="blk-btn-1" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition">09:00 Caniles/Patio</button>
+                <button onclick="jumpToBlock(150)" id="blk-btn-2" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition">10:30 Baños/Insumos</button>
+                <button onclick="jumpToBlock(210)" id="blk-btn-3" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition">11:30 Cocina</button>
+                <button onclick="jumpToBlock(270)" id="blk-btn-4" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition">12:30 Comederos</button>
+                <button onclick="jumpToBlock(330)" id="blk-btn-5" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition">01:30 Cierre</button>
+            </div>
+
+            <!-- Deslizador de Tiempo -->
+            <div class="w-full lg:w-40 flex items-center">
+                <input type="range" id="time-slider" min="0" max="360" value="0" step="1" oninput="onSliderInput(this.value)" class="w-full">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. GRAFO DE NAVEGACIÓN POR PASILLOS (EVITA ATRAVESAR PAREDES)
+        // =========================================================================
+        const navNodes = {
+            "W_TOP": { x: 185, y: 130 }, "W_UP": { x: 185, y: 195 }, "W_MID": { x: 185, y: 295 }, "W_LOW": { x: 185, y: 395 }, "W_BOT": { x: 185, y: 485 },
+            "N_C1": { x: 310, y: 130 }, "N_C2": { x: 420, y: 130 }, "N_C3": { x: 560, y: 130 }, "N_E": { x: 735, y: 130 },
+            "C_UP": { x: 420, y: 210 }, "C_MID": { x: 420, y: 300 }, "C_LOW": { x: 420, y: 390 }, "C_BOT": { x: 420, y: 485 },
+            "S_C1": { x: 310, y: 485 }, "S_C3": { x: 560, y: 485 }, "S_ACO": { x: 670, y: 485 }, "S_E": { x: 735, y: 485 }, "S_COC": { x: 782, y: 485 },
+            "E_DOOR": { x: 735, y: 260 }, "E_LOW": { x: 735, y: 380 },
+            "IN_ACCESO": { x: 185, y: 42 }, "IN_RECEP": { x: 185, y: 88 },
+            "IN_BANOS": { x: 735, y: 62 }, "IN_LAVADO": { x: 835, y: 62 },
+            "IN_AISLA_M": { x: 660, y: 260 }, "IN_AISLA_U": { x: 660, y: 195 }, "IN_AISLA_L": { x: 660, y: 390 },
+            "IN_PATIO_D": { x: 790, y: 260 }, "IN_PATIO_N": { x: 880, y: 185 }, "IN_PATIO_C": { x: 910, y: 290 }, "IN_PATIO_S": { x: 880, y: 375 },
+            "IN_ACOPIO": { x: 670, y: 538 }, "IN_COC_D": { x: 782, y: 530 }, "IN_COC_C": { x: 890, y: 530 }, "IN_COC_E": { x: 995, y: 530 }
+        };
+
+        const navEdges = [
+            ["IN_ACCESO", "IN_RECEP"], ["IN_RECEP", "W_TOP"],
+            ["W_TOP", "W_UP"], ["W_UP", "W_MID"], ["W_MID", "W_LOW"], ["W_LOW", "W_BOT"],
+            ["W_TOP", "N_C1"], ["N_C1", "N_C2"], ["N_C2", "N_C3"], ["N_C3", "N_E"],
+            ["N_C2", "C_UP"], ["C_UP", "C_MID"], ["C_MID", "C_LOW"], ["C_LOW", "C_BOT"],
+            ["W_BOT", "S_C1"], ["S_C1", "C_BOT"], ["C_BOT", "S_C3"], ["S_C3", "S_ACO"], ["S_ACO", "S_E"], ["S_E", "S_COC"],
+            ["N_E", "E_DOOR"], ["E_DOOR", "E_LOW"], ["E_LOW", "S_E"],
+            ["N_E", "IN_BANOS"], ["IN_BANOS", "IN_LAVADO"],
+            ["E_DOOR", "IN_AISLA_M"], ["IN_AISLA_M", "IN_AISLA_U"], ["IN_AISLA_M", "IN_AISLA_L"],
+            ["E_DOOR", "IN_PATIO_D"], ["IN_PATIO_D", "IN_PATIO_N"], ["IN_PATIO_D", "IN_PATIO_C"], ["IN_PATIO_D", "IN_PATIO_S"],
+            ["S_ACO", "IN_ACOPIO"],
+            ["S_COC", "IN_COC_D"], ["IN_COC_D", "IN_COC_C"], ["IN_COC_C", "IN_COC_E"]
+        ];
+
+        const adjacency = {};
+        Object.keys(navNodes).forEach(k => adjacency[k] = []);
+        navEdges.forEach(([u, v]) => {
+            const dist = Math.hypot(navNodes[u].x - navNodes[v].x, navNodes[u].y - navNodes[v].y);
+            adjacency[u].push({ node: v, cost: dist });
+            adjacency[v].push({ node: u, cost: dist });
+        });
+
+        function findShortestPath(startNode, endNode) {
+            if (startNode === endNode) return [navNodes[startNode]];
+            const distances = {}, prev = {}, unvisited = new Set(Object.keys(navNodes));
+            unvisited.forEach(n => distances[n] = Infinity);
+            distances[startNode] = 0;
+
+            while (unvisited.size > 0) {
+                let curr = null;
+                unvisited.forEach(n => { if (curr === null || distances[n] < distances[curr]) curr = n; });
+                if (curr === endNode || distances[curr] === Infinity) break;
+                unvisited.delete(curr);
+
+                adjacency[curr].forEach(neighbor => {
+                    if (!unvisited.has(neighbor.node)) return;
+                    const alt = distances[curr] + neighbor.cost;
+                    if (alt < distances[neighbor.node]) {
+                        distances[neighbor.node] = alt;
+                        prev[neighbor.node] = curr;
+                    }
+                });
+            }
+
+            const path = [];
+            let step = endNode;
+            while (step) {
+                path.unshift(navNodes[step]);
+                step = prev[step];
+            }
+            return path.length > 0 ? path : [navNodes[startNode], navNodes[endNode]];
+        }
+
+        // =========================================================================
+        // 2. BLOQUES HORARIOS Y ESTACIONES POR GRUPO
+        // =========================================================================
+        const timeBlocks = [
+            { start: 0,   end: 60 },
+            { start: 60,  end: 150 },
+            { start: 150, end: 210 },
+            { start: 210, end: 270 },
+            { start: 270, end: 330 },
+            { start: 330, end: 360 }
+        ];
+
+        const roleStations = {
+            ENC: [
+                { node: "IN_RECEP",   ox: 0,   oy: -10, action: "Inducción y EPP", zone: "Recepción / EPP" },
+                { node: "IN_PATIO_N", ox: -25, oy: 10,  action: "Supervisando patio", zone: "Patio Central" },
+                { node: "IN_BANOS",   ox: -18, oy: 8,   action: "Revisando baños", zone: "SS.HH. y Lavado" },
+                { node: "IN_COC_D",   ox: 0,   oy: -12, action: "Validando raciones", zone: "Cocina" },
+                { node: "C_MID",      ox: 0,   oy: 0,   action: "Supervisando comida", zone: "Pasillo Central" },
+                { node: "IN_RECEP",   ox: 0,   oy: -10, action: "Encuesta cierre", zone: "Recepción / Control" }
+            ],
+            A: [
+                [
+                    { node: "IN_RECEP", ox: -35, oy: 6,  action: "Recibiendo guía", zone: "Recepción / EPP" },
+                    { node: "IN_RECEP", ox: -15, oy: 14, action: "Colocando EPP", zone: "Recepción / EPP" },
+                    { node: "W_TOP",    ox: -20, oy: 0,  action: "Preparando equipo", zone: "Pasillo Oeste" }
+                ],
+                [
+                    { node: "W_MID",      ox: -15, oy: 0,  action: "Limpiando H-01..05", zone: "Pasillo Oeste" },
+                    { node: "IN_PATIO_C", ox: 0,   oy: 0,  action: "Cuidando patio", zone: "Patio Central" },
+                    { node: "C_MID",      ox: 0,   oy: 0,  action: "Limpiando H-06..19", zone: "Pasillo Central" }
+                ],
+                [
+                    { node: "N_C2",       ox: 0,   oy: -8, action: "Limpiando H-11..15", zone: "Pasillo Norte" },
+                    { node: "IN_PATIO_S", ox: 10,  oy: 0,  action: "Aseo de patio", zone: "Patio Central" },
+                    { node: "C_BOT",      ox: 0,   oy: 8,  action: "Limpiando H-20..23", zone: "Pasillo Sur" }
+                ],
+                [
+                    { node: "W_UP",       ox: -15, oy: 0,  action: "Agua limpia Oeste", zone: "Pasillo Oeste" },
+                    { node: "IN_PATIO_D", ox: 10,  oy: 0,  action: "Retorno a caniles", zone: "Puerta Patio" },
+                    { node: "C_UP",       ox: 0,   oy: 0,  action: "Agua limpia Centro", zone: "Pasillo Central" }
+                ],
+                [
+                    { node: "W_LOW",      ox: -15, oy: 0,  action: "Comederos H-01..05", zone: "Pasillo Oeste" },
+                    { node: "C_LOW",      ox: 15,  oy: 0,  action: "Comederos H-16..19", zone: "Pasillo Central" },
+                    { node: "S_C1",       ox: 0,   oy: 10, action: "Comederos H-20..23", zone: "Pasillo Sur" }
+                ],
+                [
+                    { node: "IN_RECEP",   ox: -35, oy: 6,  action: "Checklist higiene", zone: "Recepción / Control" },
+                    { node: "IN_ACCESO",  ox: -20, oy: 0,  action: "Salida ordenada", zone: "Acceso Principal" },
+                    { node: "W_TOP",      ox: -15, oy: 0,  action: "Guardando equipo", zone: "Pasillo Oeste" }
+                ]
+            ],
+            B: [
+                [
+                    { node: "IN_RECEP", ox: 15,  oy: 14, action: "Equipando EPP", zone: "Recepción / EPP" },
+                    { node: "IN_RECEP", ox: 35,  oy: 6,  action: "Leyendo protocolo", zone: "Recepción / EPP" },
+                    { node: "N_C1",     ox: 0,   oy: 0,  action: "Mezcla desinfectante", zone: "Pasillo Norte" }
+                ],
+                [
+                    { node: "IN_AISLA_M", ox: 0,   oy: 0,  action: "Baja convivencia", zone: "Baja Convivencia" },
+                    { node: "IN_BANOS",   ox: 12,  oy: -6, action: "Desinfectando SS.HH.", zone: "Servicios Higiénicos" },
+                    { node: "IN_AISLA_U", ox: 0,   oy: 0,  action: "Canes aislados", zone: "Baja Convivencia" }
+                ],
+                [
+                    { node: "IN_LAVADO",  ox: 0,   oy: 0,  action: "Lavando utensilios", zone: "Área Desinfección" },
+                    { node: "IN_AISLA_L", ox: 0,   oy: 0,  action: "Aseo aislamiento", zone: "Baja Convivencia" },
+                    { node: "IN_BANOS",   ox: -10, oy: 10, action: "Insumos de baño", zone: "Servicios Higiénicos" }
+                ],
+                [
+                    { node: "IN_LAVADO",  ox: -15, oy: 8,  action: "Sanitizando platos", zone: "Área Desinfección" },
+                    { node: "E_DOOR",     ox: 0,   oy: 0,  action: "Control pasillo Este", zone: "Pasillo Este" },
+                    { node: "IN_AISLA_M", ox: 0,   oy: 0,  action: "Agua en aislamiento", zone: "Baja Convivencia" }
+                ],
+                [
+                    { node: "IN_AISLA_M", ox: 0,   oy: 0,  action: "Comida aislamiento", zone: "Baja Convivencia" },
+                    { node: "N_C3",       ox: 0,   oy: -8, action: "Comederos H-11..15", zone: "Pasillo Norte" },
+                    { node: "IN_LAVADO",  ox: 10,  oy: 0,  action: "Desinfección baldes", zone: "Área Desinfección" }
+                ],
+                [
+                    { node: "IN_RECEP",   ox: 20,  oy: 12, action: "Registro asistencia", zone: "Recepción / Control" },
+                    { node: "IN_ACCESO",  ox: 15,  oy: 0,  action: "Salida ordenada", zone: "Acceso Principal" },
+                    { node: "N_C1",       ox: 0,   oy: 0,  action: "Cierre sanitario", zone: "Pasillo Norte" }
+                ]
+            ],
+            C: [
+                [
+                    { node: "W_TOP",    ox: 20,  oy: 0,  action: "Lista de insumos", zone: "Pasillo Oeste" },
+                    { node: "N_C1",     ox: -15, oy: 8,  action: "EPP de cocina", zone: "Pasillo Norte" },
+                    { node: "IN_RECEP", ox: 0,   oy: 16, action: "Control donaciones", zone: "Recepción / EPP" }
+                ],
+                [
+                    { node: "IN_ACOPIO", ox: 0,   oy: 0,  action: "Inventario sacos", zone: "Acopio Insumos" },
+                    { node: "IN_COC_C",  ox: 0,   oy: 0,  action: "Lavando comederos", zone: "Cocina" },
+                    { node: "IN_COC_E",  ox: 0,   oy: 0,  action: "Ordenando almacén", zone: "Cocina" }
+                ],
+                [
+                    { node: "IN_ACOPIO", ox: 12,  oy: -6, action: "Pesando raciones", zone: "Acopio Insumos" },
+                    { node: "IN_COC_D",  ox: 10,  oy: 8,  action: "Preparando comida", zone: "Cocina" },
+                    { node: "IN_COC_C",  ox: 15,  oy: -8, action: "Limpiando mesada", zone: "Cocina" }
+                ],
+                [
+                    { node: "IN_COC_C",  ox: -10, oy: 0,  action: "Sirviendo 23 platos", zone: "Cocina" },
+                    { node: "IN_COC_E",  ox: 0,   oy: 0,  action: "Bandejas de reparto", zone: "Cocina" },
+                    { node: "IN_ACOPIO", ox: -10, oy: 0,  action: "Registro stock", zone: "Acopio Insumos" }
+                ],
+                [
+                    { node: "C_UP",      ox: -15, oy: 0,  action: "Comederos H-06..10", zone: "Pasillo Central" },
+                    { node: "S_C3",      ox: 0,   oy: 8,  action: "Comederos Sur", zone: "Pasillo Sur" },
+                    { node: "IN_COC_C",  ox: 0,   oy: 0,  action: "Limpieza cocina", zone: "Cocina" }
+                ],
+                [
+                    { node: "IN_ACCESO", ox: 0,   oy: 8,  action: "Foto reporte aliados", zone: "Acceso Principal" },
+                    { node: "W_TOP",     ox: 15,  oy: 0,  action: "Cierre inventario", zone: "Pasillo Oeste" },
+                    { node: "IN_RECEP",  ox: -15, oy: 12, action: "Salida ordenada", zone: "Recepción / Control" }
+                ]
+            ]
+        };
+
+        // =========================================================================
+        // 3. MOTOR DE SIMULACIÓN
+        // =========================================================================
+        let activeAgents = [];
+        let currentMinutes = 0;
+        let isPlaying = true;
+        let lastTimestamp = null;
+        let hoveredAgentId = null;
+
+        const memberNames = {
+            A: ["William (A1)", "Estrella (A2)", "Voluntario A3"],
+            B: ["David (B1)", "Diana (B2)", "Voluntario B3"],
+            C: ["Victor (C1)", "Angel (C2)", "Voluntario C3"]
+        };
+
+        function buildAgentsForFormation(totalVolunteers) {
+            const perGroup = totalVolunteers / 3;
+            document.getElementById("count-a").textContent = perGroup;
+            document.getElementById("count-b").textContent = perGroup;
+            document.getElementById("count-c").textContent = perGroup;
+
+            const list = [
+                { id: "ENC", name: "María F. (Encargada)", group: "Encargada", color: "#9333ea", halo: "#c084fc", role: "ENC", idx: 0 }
+            ];
+
+            ["A", "B", "C"].forEach(grp => {
+                const colors = grp === "A"
+                    ? { color: "#2563eb", halo: "#60a5fa" }
+                    : (grp === "B" ? { color: "#059669", halo: "#34d399" } : { color: "#d97706", halo: "#fbbf24" });
+
+                for (let i = 0; i < perGroup; i++) {
+                    list.push({
+                        id: `${grp}${i + 1}`,
+                        name: memberNames[grp][i],
+                        group: `Grupo ${grp}`,
+                        color: colors.color,
+                        halo: colors.halo,
+                        role: grp,
+                        idx: i
+                    });
+                }
+            });
+            return list;
+        }
+
+        function computeAgentTimeline(agent) {
+            const groupData = roleStations[agent.role];
+            const timeline = [];
+
+            for (let b = 0; b < timeBlocks.length; b++) {
+                const blk = timeBlocks[b];
+                const currSt = agent.role === "ENC" ? groupData[b] : groupData[b][agent.idx];
+                const prevSt = b > 0 ? (agent.role === "ENC" ? groupData[b - 1] : groupData[b - 1][agent.idx]) : currSt;
+
+                const pathPoints = findShortestPath(prevSt.node, currSt.node);
+                const travelDuration = b === 0 ? 0 : Math.min(14, (blk.end - blk.start) * 0.35);
+
+                if (travelDuration > 0 && pathPoints.length > 1) {
+                    let totalDist = 0;
+                    const segDists = [];
+                    for (let p = 0; p < pathPoints.length - 1; p++) {
+                        const d = Math.hypot(pathPoints[p + 1].x - pathPoints[p].x, pathPoints[p + 1].y - pathPoints[p].y);
+                        segDists.push(d);
+                        totalDist += d;
+                    }
+
+                    let accTime = blk.start;
+                    for (let p = 0; p < pathPoints.length; p++) {
+                        const isLast = p === pathPoints.length - 1;
+                        timeline.push({
+                            t: accTime,
+                            x: pathPoints[p].x + (isLast ? currSt.ox : 0),
+                            y: pathPoints[p].y + (isLast ? currSt.oy : 0),
+                            action: isLast ? currSt.action : `Hacia ${currSt.zone}`,
+                            zone: currSt.zone
+                        });
+                        if (!isLast) {
+                            accTime += totalDist > 0 ? (segDists[p] / totalDist) * travelDuration : 0;
+                        }
+                    }
+                } else {
+                    timeline.push({
+                        t: blk.start,
+                        x: navNodes[currSt.node].x + currSt.ox,
+                        y: navNodes[currSt.node].y + currSt.oy,
+                        action: currSt.action,
+                        zone: currSt.zone
+                    });
+                }
+
+                timeline.push({
+                    t: blk.end,
+                    x: navNodes[currSt.node].x + currSt.ox,
+                    y: navNodes[currSt.node].y + currSt.oy,
+                    action: currSt.action,
+                    zone: currSt.zone
+                });
+            }
+            return timeline;
+        }
+
+        function getAgentStateAtTime(timeline, minutes) {
+            if (minutes <= timeline[0].t) return timeline[0];
+            const last = timeline[timeline.length - 1];
+            if (minutes >= last.t) return last;
+
+            for (let i = 0; i < timeline.length - 1; i++) {
+                const p1 = timeline[i], p2 = timeline[i + 1];
+                if (minutes >= p1.t && minutes <= p2.t) {
+                    const span = p2.t - p1.t;
+                    const ratio = span > 0 ? (minutes - p1.t) / span : 0;
+                    return {
+                        x: p1.x + (p2.x - p1.x) * ratio,
+                        y: p1.y + (p2.y - p1.y) * ratio,
+                        action: p1.action,
+                        zone: p1.zone
+                    };
+                }
+            }
+            return last;
+        }
+
+        function formatClock(mins) {
+            const totalMins = 8 * 60 + Math.floor(mins);
+            const h24 = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            const suffix = h24 >= 12 ? "PM" : "AM";
+            const h12 = h24 > 12 ? h24 - 12 : h24;
+            return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${suffix}`;
+        }
+
+        function initAgentsSVG() {
+            const layer = document.getElementById("agents-layer");
+            layer.innerHTML = "";
+            activeAgents.forEach(agent => {
+                agent.timeline = computeAgentTimeline(agent);
+
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("id", `agent-${agent.id}`);
+                g.setAttribute("class", "agent-node");
+                g.setAttribute("filter", "url(#drop-shadow)");
+
+                const halo = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                halo.setAttribute("r", "20");
+                halo.setAttribute("fill", agent.halo);
+                halo.setAttribute("class", "halo-anim");
+
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("r", "13.5");
+                circle.setAttribute("fill", agent.color);
+                circle.setAttribute("stroke", "#ffffff");
+                circle.setAttribute("stroke-width", "2.5");
+
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("dy", "4");
+                text.setAttribute("font-size", "9.5");
+                text.setAttribute("font-weight", "800");
+                text.setAttribute("fill", "#ffffff");
+                text.textContent = agent.id;
+
+                const pillBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                pillBg.setAttribute("id", `pill-bg-${agent.id}`);
+                pillBg.setAttribute("x", "-48");
+                pillBg.setAttribute("y", "17");
+                pillBg.setAttribute("width", "96");
+                pillBg.setAttribute("height", "15");
+                pillBg.setAttribute("rx", "7.5");
+                pillBg.setAttribute("fill", "#0f172a");
+                pillBg.setAttribute("fill-opacity", "0.88");
+
+                const pillText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                pillText.setAttribute("id", `pill-txt-${agent.id}`);
+                pillText.setAttribute("text-anchor", "middle");
+                pillText.setAttribute("y", "27.5");
+                pillText.setAttribute("font-size", "8");
+                pillText.setAttribute("font-weight", "600");
+                pillText.setAttribute("fill", "#f8fafc");
+
+                g.appendChild(halo);
+                g.appendChild(circle);
+                g.appendChild(text);
+                g.appendChild(pillBg);
+                g.appendChild(pillText);
+
+                g.addEventListener("mouseenter", (e) => showTooltip(agent, e));
+                g.addEventListener("mousemove", (e) => moveTooltip(e));
+                g.addEventListener("mouseleave", hideTooltip);
+                g.addEventListener("click", (e) => showTooltip(agent, e));
+
+                layer.appendChild(g);
+            });
+        }
+
+        function renderSimulation() {
+            document.getElementById("clock-display").textContent = formatClock(currentMinutes);
+            document.getElementById("time-slider").value = Math.floor(currentMinutes);
+
+            let activeBlkIdx = 0;
+            for (let i = 0; i < timeBlocks.length; i++) {
+                if (currentMinutes >= timeBlocks[i].start) activeBlkIdx = i;
+            }
+            for (let i = 0; i < 6; i++) {
+                const btn = document.getElementById(`blk-btn-${i}`);
+                if (btn) {
+                    btn.className = i === activeBlkIdx
+                        ? "px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 shadow whitespace-nowrap transition"
+                        : "px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white whitespace-nowrap transition";
+                }
+            }
+
+            activeAgents.forEach(agent => {
+                const state = getAgentStateAtTime(agent.timeline, currentMinutes);
+                const node = document.getElementById(`agent-${agent.id}`);
+                if (node) {
+                    node.setAttribute("transform", `translate(${state.x.toFixed(1)}, ${state.y.toFixed(1)})`);
+                    const txtEl = document.getElementById(`pill-txt-${agent.id}`);
+                    const bgEl = document.getElementById(`pill-bg-${agent.id}`);
+                    if (txtEl && bgEl) {
+                        txtEl.textContent = state.action;
+                        const estWidth = Math.max(68, state.action.length * 4.7 + 14);
+                        bgEl.setAttribute("width", estWidth);
+                        bgEl.setAttribute("x", -estWidth / 2);
+                    }
+                }
+                if (hoveredAgentId === agent.id) {
+                    document.getElementById("tt-action").textContent = state.action;
+                    document.getElementById("tt-zone").textContent = `Zona: ${state.zone}`;
+                }
+            });
+        }
+
+        function animateLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const deltaSec = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (isPlaying) {
+                currentMinutes += deltaSec * 10;
+                if (currentMinutes >= 360) {
+                    currentMinutes = 360;
+                    setPlayingState(false);
+                }
+                renderSimulation();
+            }
+            requestAnimationFrame(animateLoop);
+        }
+
+        function setPlayingState(play) {
+            isPlaying = play;
+            const btn = document.getElementById("play-pause-btn");
+            document.getElementById("icon-play").classList.toggle("hidden", isPlaying);
+            document.getElementById("icon-pause").classList.toggle("hidden", !isPlaying);
+            document.getElementById("play-label").textContent = isPlaying ? "En Movimiento" : "Mantener Posición";
+            btn.className = isPlaying
+                ? "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition"
+                : "flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow transition";
+        }
+
+        function togglePlay() {
+            if (!isPlaying && currentMinutes >= 360) currentMinutes = 0;
+            setPlayingState(!isPlaying);
+        }
+
+        function stepHour(deltaMins) {
+            currentMinutes = Math.max(0, Math.min(360, currentMinutes + deltaMins));
+            setPlayingState(true);
+            renderSimulation();
+        }
+
+        function jumpToBlock(targetMins) {
+            currentMinutes = targetMins;
+            setPlayingState(true);
+            renderSimulation();
+        }
+
+        function resetShift() {
+            currentMinutes = 0;
+            setPlayingState(false);
+            renderSimulation();
+        }
+
+        function onSliderInput(val) {
+            currentMinutes = parseFloat(val);
+            renderSimulation();
+        }
+
+        function selectFormation(volCount) {
+            [3, 6, 9].forEach(count => {
+                const btn = document.getElementById(`form-btn-${count}`);
+                btn.className = count === volCount
+                    ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 shadow transition"
+                    : "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+            });
+            activeAgents = buildAgentsForFormation(volCount);
+            initAgentsSVG();
+            renderSimulation();
+        }
+
+        function showTooltip(agent, event) {
+            hoveredAgentId = agent.id;
+            const state = getAgentStateAtTime(agent.timeline, currentMinutes);
+            const tt = document.getElementById("agent-tooltip");
+            document.getElementById("tt-dot").style.backgroundColor = agent.color;
+            document.getElementById("tt-name").textContent = agent.name;
+            document.getElementById("tt-group").textContent = agent.group;
+            document.getElementById("tt-action").textContent = state.action;
+            document.getElementById("tt-zone").textContent = `Zona: ${state.zone}`;
+            tt.classList.remove("hidden");
+            moveTooltip(event);
+        }
+
+        function moveTooltip(event) {
+            const tt = document.getElementById("agent-tooltip");
+            const container = tt.parentElement.getBoundingClientRect();
+            let left = event.clientX - container.left + 16;
+            let top = event.clientY - container.top + 16;
+            if (left + 210 > container.width) left = event.clientX - container.left - 210;
+            if (top + 85 > container.height) top = event.clientY - container.top - 85;
+            tt.style.left = `${Math.max(10, left)}px`;
+            tt.style.top = `${Math.max(10, top)}px`;
+        }
+
+        function hideTooltip() {
+            hoveredAgentId = null;
+            document.getElementById("agent-tooltip").classList.add("hidden");
+        }
+
+        window.onload = function() {
+            selectFormation(6);
+            requestAnimationFrame(animateLoop);
+        };
+    </script>
+</body>
+</html>
